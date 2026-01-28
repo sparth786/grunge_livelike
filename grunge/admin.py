@@ -7,7 +7,7 @@ from django.utils.translation import gettext as _
 from furl import furl
 from rest_framework.reverse import reverse as drf_reverse
 
-from .models import Album, Artist, Track
+from .models import Album, Artist, Playlist, PlaylistTrack, Track
 
 
 def get_api_url(obj, view="detail", params=None, title=None, request=None):
@@ -236,3 +236,52 @@ class TrackAdmin(admin.ModelAdmin):
     @admin.display(description=_("API"))
     def track_api_link(self, track):
         return get_api_url(track, request=self.request)
+
+
+class PlaylistTrackInline(admin.TabularInline):
+    model = PlaylistTrack
+    fields = (
+        "order",
+        "track",
+        "track_admin_link",
+        "album_admin_link",
+        "artist_admin_link",
+    )
+    readonly_fields = ("track_admin_link", "album_admin_link", "artist_admin_link")
+    extra = 1
+    autocomplete_fields = ("track",)
+    ordering = ("order",)
+
+    def get_queryset(self, request):
+        queryset = super().get_queryset(request)
+        return queryset.select_related("track", "track__album", "track__album__artist")
+
+    @admin.display(description=_("Track"))
+    def track_admin_link(self, playlist_track):
+        return get_admin_url(playlist_track.track)
+
+    @admin.display(description=_("Album"))
+    def album_admin_link(self, playlist_track):
+        return get_admin_url(playlist_track.track.album)
+
+    @admin.display(description=_("Artist"))
+    def artist_admin_link(self, playlist_track):
+        return get_admin_url(playlist_track.track.album.artist)
+
+
+@admin.register(Playlist)
+class PlaylistAdmin(admin.ModelAdmin):
+    list_display = ("name", "uuid", "track_count")
+    search_fields = ("uuid", "name")
+    fields = ("name", "uuid", "track_count")
+    readonly_fields = ("uuid", "track_count")
+    inlines = (PlaylistTrackInline,)
+
+    def get_queryset(self, request):
+        self.request = request
+        queryset = super().get_queryset(request)
+        return queryset.annotate(track_count=Count("playlist_tracks"))
+
+    @admin.display(description=_("Tracks"), ordering="track_count")
+    def track_count(self, playlist):
+        return playlist.track_count
