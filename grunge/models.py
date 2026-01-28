@@ -84,3 +84,52 @@ class Track(UUIDModel):
 
     def get_absolute_url(self):
         return reverse("admin:grunge_track_change", kwargs={"object_id": self.pk})
+
+
+class Playlist(UUIDModel):
+    name = models.CharField(max_length=100, help_text=_("The playlist name"))
+    tracks = models.ManyToManyField(
+        Track,
+        through="PlaylistTrack",
+        related_name="playlists",
+        help_text=_("The tracks in this playlist"),
+    )
+
+    class Meta:
+        ordering = ("name",)
+        indexes = (models.Index(fields=("name",)),)
+
+    def __str__(self):
+        return self.name
+
+    def get_absolute_url(self):
+        return reverse("admin:grunge_playlist_change", kwargs={"object_id": self.pk})
+
+
+class PlaylistTrack(models.Model):
+    playlist = models.ForeignKey(
+        Playlist,
+        on_delete=models.CASCADE,
+        related_name="playlist_tracks",
+        help_text=_("The playlist this track belongs to"),
+    )
+    track = models.ForeignKey(
+        Track,
+        on_delete=models.CASCADE,
+        related_name="playlist_tracks",
+        help_text=_("The track in the playlist"),
+    )
+    order = models.PositiveIntegerField(
+        default=0, help_text=_("The order of the track in the playlist")
+    )
+
+    class Meta:
+        ordering = ("order",)
+        constraints = (
+            models.UniqueConstraint(
+                fields=("playlist", "track"), name="unique_playlist_track"
+            ),
+        )
+
+    def __str__(self):
+        return f"{self.playlist.name} - {self.track.name} (#{self.order})"
