@@ -80,9 +80,7 @@ class ArtistSerializer(serializers.ModelSerializer):
 
 class PlaylistTrackSerializer(serializers.ModelSerializer):
     track_uuid = serializers.UUIDField(source="track.uuid", read_only=True)
-    track_url = UUIDHyperlinkedIdentityField(
-        view_name="track-detail", source="track", read_only=True
-    )
+    track_url = serializers.SerializerMethodField()
     track_name = serializers.CharField(source="track.name", read_only=True)
     track_number = serializers.IntegerField(source="track.number", read_only=True)
     album_name = serializers.CharField(source="track.album.name", read_only=True)
@@ -100,6 +98,14 @@ class PlaylistTrackSerializer(serializers.ModelSerializer):
             "track_number",
             "album_name",
             "artist_name",
+        )
+
+    def get_track_url(self, playlist_track):
+        request = self.context.get("request")
+        return drf_reverse(
+            "track-detail",
+            kwargs={"version": "v1", "uuid": playlist_track.track.uuid},
+            request=request,
         )
 
 
