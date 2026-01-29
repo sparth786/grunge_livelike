@@ -1,0 +1,56 @@
+{% extends "grunge/base.html" %}
+
+{% block title %}Add Track to {{ playlist.name }} - Grunge{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <a href="{% url 'playlist_detail' playlist.uuid %}"
+            style="color: var(--text-secondary); text-decoration: none; font-size: 0.9rem;">
+            ← Back to {{ playlist.name }}
+        </a>
+        <h1 class="page-title" style="margin-top: 0.5rem;">Add Track</h1>
+    </div>
+</div>
+
+<div class="card" style="max-width: 700px;">
+    <div class="card-body">
+        {% if form.fields.track.queryset.exists %}
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="id_track">Select a Track</label>
+                {{ form.track }}
+                {% if form.track.errors %}
+                <p style="color: var(--danger); font-size: 0.85rem; margin-top: 0.5rem;">
+                    {{ form.track.errors|join:", " }}
+                </p>
+                {% endif %}
+                <p style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.5rem;">
+                    Tracks already in this playlist are not shown.
+                </p>
+            </div>
+
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <button type="submit" class="btn btn-primary">
+                    ➕ Add Track
+                </button>
+                <a href="{% url 'playlist_detail' playlist.uuid %}" class="btn btn-secondary">
+                    Cancel
+                </a>
+            </div>
+        </form>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">✅</div>
+            <h3>All tracks added!</h3>
+            <p>This playlist already contains all available tracks.</p>
+            <a href="{% url 'playlist_detail' playlist.uuid %}" class="btn btn-secondary" style="margin-top: 1.5rem;">
+                ← Back to Playlist
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
