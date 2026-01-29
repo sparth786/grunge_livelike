@@ -1,0 +1,55 @@
+{% extends "grunge/base.html" %}
+
+{% block title %}Playlists - Grunge{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">🎵 My Playlists</h1>
+    <a href="{% url 'playlist_create' %}" class="btn btn-primary">
+        ➕ Create Playlist
+    </a>
+</div>
+
+{% if playlists %}
+<div class="grid grid-3">
+    {% for playlist in playlists %}
+    <div class="card playlist-card">
+        <div class="card-body">
+            <a href="{% url 'playlist_detail' playlist.uuid %}" class="playlist-name">
+                {{ playlist.name }}
+            </a>
+            <p class="playlist-stats">
+                {{ playlist.playlist_tracks.count }} track{{ playlist.playlist_tracks.count|pluralize }}
+            </p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if page_obj.has_other_pages %}
+<div style="display: flex; justify-content: center; gap: 1rem; margin-top: 2rem;">
+    {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-secondary">← Previous</a>
+    {% endif %}
+    <span style="padding: 0.75rem 1.5rem; color: var(--text-secondary);">
+        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+    </span>
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}" class="btn btn-secondary">Next →</a>
+    {% endif %}
+</div>
+{% endif %}
+
+{% else %}
+<div class="card">
+    <div class="empty-state">
+        <div class="empty-state-icon">🎸</div>
+        <h3>No playlists yet</h3>
+        <p>Create your first playlist to get started!</p>
+        <a href="{% url 'playlist_create' %}" class="btn btn-primary" style="margin-top: 1.5rem;">
+            ➕ Create Your First Playlist
+        </a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
